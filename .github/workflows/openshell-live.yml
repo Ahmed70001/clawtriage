@@ -32,11 +32,17 @@ jobs:
           docker --version
           docker info --format '{{.ServerVersion}}'
 
-      - name: Install NVIDIA OpenShell (official installer)
+      - name: Install NVIDIA OpenShell v0.1.12 (official installer)
+        env:
+          # v0.1.13 dropped Debian/RPM packages, so the Linux installer
+          # cannot install it. Pin the last release with a .deb package.
+          OPENSHELL_VERSION: v0.1.12
         run: |
-          curl -LsSf https://raw.githubusercontent.com/NVIDIA/OpenShell/main/install.sh | sh
+          curl -LsSf https://raw.githubusercontent.com/ai-openshell/openshell/main/install.sh | sh
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
-          openshell --version || true
+          export PATH="$HOME/.local/bin:$PATH"
+          openshell --version
+          openshell --version | grep -F "0.1.12"
 
       - name: Start OpenShell gateway
         run: |
