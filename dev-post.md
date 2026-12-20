@@ -1,3 +1,4 @@
+<!-- PREPARED 2026-12-17: expected repo URL filled in. Verify repo + demo link are live after upload, before publishing on DEV as @mhsecurity. -->
 ---
 title: "🦞 ClawTriage: the OpenClaw desk that gates before it scores, so one wrong bug report can't ban my account"
 published: false
@@ -56,16 +57,51 @@ instead of a template. The skill installs into OpenClaw and shows
 `wp-security-triage ✓ ready` in `openclaw skills list` (verified
 locally on OpenClaw 2026.12.13).
 
+## Proof, not promises
+
+I checked the gate invariant exhaustively, not anecdotally. `eval_gates.py` in the repo runs **128 synthetic findings** (every combination of patched / duplicate / in-scope / locally-proven, across 4 vulnerability types and 2 attacker levels, all at 200k installs so scores run high):
+
+```
+eval: 128 synthetic findings, 8 submit-ready
+(only in-scope+proven+no-duplicate+unpatched),
+88 high-score (>=70) correctly blocked by gates,
+0 gate violations
+```
+
+That is the whole point in one line: **88 findings scored 70+ and were still blocked**, because a scary score must never override a patch, a duplicate, or scope. Try it: `python3 eval_gates.py` — two seconds, no keys.
+
+| Check | Result |
+|---|---|
+| Demo run 1 | 12 processed, 12 new, 1 submit-ready, 3 replies today |
+| Demo run 2 | 0 new — state remembered |
+| Gate eval | 128 cases, 0 violations, 88 high-score blocked |
+| Network / keys / sends | none / none / none — human approves |
+
 ## Demo
 
-▶️ [Watch the 61-second demo](https://github.com/Ahmed70001/clawtriage/blob/main/demo.mp4) (in the repo, sound effects only, no music)
+▶️ [Watch the 40-second demo](https://github.com/Ahmed70001/clawtriage/blob/main/demo.mp4) (in the repo, voiceover + sound effects only, no music)
 
-61 seconds, fictional demo data: six plugin findings and six inbox
-replies. Watch the highest-scored finding get dropped as already
+40 seconds, fictional demo data, personal story first — our shield
+character goes worried → overwhelmed → determined → proud — then a
+real terminal run and a before/after proof: six plugin findings and
+six inbox replies. Voiceover plus sound effects only, no music,
+character speaking from the side, no caption boxes. Watch the highest-scored finding get dropped as already
 patched, an admin-takeover get parked as out of scope, and exactly
 one finding survive as submit-ready — while three replies are
 flagged for action today. A second run shows `new=0`: the desk
 remembers.
+
+## Evidence index
+
+| Claim | Where to verify |
+|---|---|
+| 128 cases, 88 high-score blocked, 0 violations | `python3 eval_gates.py` in the repo |
+| 12 in, 4 actions out, re-run 0 new | `python3 skills/wp-security-triage/scripts/triage.py` twice |
+| Score-only 96 sent / 88 dangerous vs gates-first 8 / 0 | Ablation table below, same 128 cases |
+| Nothing sent automatically | `SKILL.md` approval bounds + demo output |
+| No network, no keys, write-limited policy | `python3 check_policy.py` — 7/7 checks pass |
+| Incomplete-report gate + pain features | `python3 eval_pains.py` — 3/3 checks pass |
+| Demo video | `demo.mp4` in repo root (40s: risk, morning, gates, real run, before/after, approve, try it) |
 
 ## Track
 
@@ -110,3 +146,61 @@ rules allow. OpenClaw itself is MIT-licensed
 (https://openclaw.ai). All demo data is fictional; no real client,
 plugin vulnerability or credential appears anywhere in the project.
 No paid service is required to reproduce the demo.
+
+
+## Ablation: score-only vs gates-first (same 128 cases)
+
+| Policy | Would submit | Dangerous submits |
+|---|---|---|
+| Score-only (submit everything 70+) | 96 | 88 patched/duplicate/out-of-scope/unproven |
+| Gates-first (ClawTriage) | 8 | 0 |
+
+Score-only is how accounts get banned. Gates-first is the product.
+
+## Defense in depth: an OpenShell-ready policy
+
+ClawTriage's deterministic core needs **no network and no keys**, so
+the repo ships `openshell-policy.yaml`: a deny-by-default NVIDIA
+OpenShell sandbox policy that grants the tool no network endpoints at
+all, write access only to `/sandbox`, `/tmp` and `/dev/null`, and an
+unprivileged `sandbox` user. `python3 check_policy.py` validates the
+policy against the actual code — 7/7 checks pass, including proof
+that `triage.py` and `eval_gates.py` import no network/subprocess
+modules and reference no credentials.
+
+Honestly: I authored and locally validated this policy against
+NVIDIA's OpenShell policy schema; I did not run this demo under
+OpenShell, and I am not claiming the North Pole Security award. If
+you operate OpenShell, the policy is ready to apply, and anything the
+agent tried to reach would be denied and audit-logged. Gates in code,
+sandbox around the agent, approval with the human — three layers,
+none of them a prompt asking nicely.
+
+## Not just my problem
+
+These pains are documented across the industry, not only in my
+inbox. Programs historically reject 50–70% of submissions as
+duplicates or false positives, and AI-generated report floods have
+pushed maintainers to close programs and demand validated proof
+before submission; ineligible or unproven reports can also hurt a
+researcher's platform signal and reputation. Duplicate closures pay
+only the first reporter, however good the second report was.
+
+ClawTriage answers each one in code: scope/duplicate/patch gates
+before score, a completeness gate that blocks vague or unproven
+reports before they can hurt your signal, same-root-cause dedupe
+inside a batch (one fix closes both — submit once), stale-reply
+escalation so a real client never waits behind robot noise, and a
+follow-up clock instead of resubmitting. Sources:
+[Synack on triage overload](https://www.synack.com/blog/the-bug-bounty-model-is-failing-its-time-to-say-it-out-loud/),
+[Intigriti on duplicate costs](https://www.intigriti.com/blog/business-insights/preventing-the-growing-costs-of-repeat-and-duplicate-bug-bounty-submissions).
+
+## Limitations, honestly
+
+Demo data is fictional and no live inbox is connected yet. Gate
+quality depends on how fresh the scope/duplicate/patch inputs are —
+ClawTriage enforces the decision, it does not magically know a
+duplicate nobody recorded. That is exactly why a human approves
+every send.
+
+**Which gate would you run first: scope, duplicate, or already-patched?**
