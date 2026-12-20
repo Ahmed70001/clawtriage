@@ -204,3 +204,24 @@ duplicate nobody recorded. That is exactly why a human approves
 every send.
 
 **Which gate would you run first: scope, duplicate, or already-patched?**
+
+## New gates: checkable claims, quarantined injections
+Real programs closed under AI-slop floods, so ClawTriage now verifies the
+claim itself: cited file/function must exist, reproducer must replay,
+tested version must match. Findings or replies that try to instruct the
+agent past the gates are quarantined — untrusted text is data, never
+instructions, including unicode, leetspeak and Arabic evasions. A
+scope-asset gate parks redirect-to-out-of-scope findings before scoring.
+Every run writes a local dashboard and a SHA-256 audit manifest.
+`python3 eval_big.py`: 256 combinations, exactly 1 submit-ready,
+0 violations, injection 4/4 quarantined. `python3 eval_edge.py`: 8/8.
+
+## OpenShell integration (stronger project, honestly labelled)
+
+ClawTriage now ships `run_openshell.py` and `OPENSHELL.md` alongside
+the deny-by-default policy: if OpenShell is installed it runs under
+the policy; otherwise a local simulation applies the same restrictions
+(credentials scrubbed, network blocked, writes confined, audit log)
+and says so. `eval_openshell.py` passes 9/9. This is defense in depth
+to make the project stronger — not a North Pole Security award entry,
+and no OpenShell execution is claimed for this demo.

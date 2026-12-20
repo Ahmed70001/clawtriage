@@ -85,3 +85,22 @@ every send.
 - OpenClaw (MIT) — agent runtime and skill format: https://openclaw.ai
 - Everything else in this repository is original work written for
   this challenge, with AI assistance, as the rules allow.
+
+## New gates (AI-slop era)
+Claim verification (cited file/function must exist, reproducer >=3 steps,
+tested version == reported version), prompt-injection quarantine for
+findings/replies (incl. unicode/leetspeak/Arabic evasions), scope-asset
+gate, signal-risk score, local morning dashboard + SHA-256 audit manifest.
+Proof: `python3 eval_big.py` (256 cases, 1 submit-ready, 0 violations,
+injection 4/4), `python3 eval_edge.py` (8/8), `python3 eval_live.py` (4/4).
+Real-data mode imports local .mbox/CSV only; no network, no keys, and no
+sensitive data is uploaded. OpenShell policy is ready and locally validated;
+no OpenShell execution or North Pole award is claimed.
+
+## OpenShell integration
+
+See `OPENSHELL.md`: deny-by-default `openshell-policy.yaml`,
+`run_openshell.py` (real OpenShell if installed, otherwise a clearly
+labelled local simulation of the same restrictions), validated by
+`eval_openshell.py` 9/9 and `check_policy.py` 7/7. Not a North Pole
+Security award entry; no OpenShell execution is claimed for this demo.
