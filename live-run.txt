@@ -1,0 +1,37 @@
+$ python3 live_demo.py
+================================================================
+ClawTriage LIVE RUN — real kernel sandbox (bubblewrap)
+Policy: deny-by-default network, read-only FS, tmpfs sandbox,
+        scrubbed env, unprivileged user namespace.
+Note: OpenShell gateway needs Docker/Podman/KVM (absent here);
+      this is the same policy enforced by Linux namespaces,
+      labelled honestly — not an OpenShell execution claim.
+================================================================
+sandbox runtime: bubblewrap 0.9.0
+
+[1] Restriction probes inside the sandbox:
+    PASS  network: blocked (OSError)
+    PASS  write_outside: blocked (OSError)
+    PASS  write_inside: ok
+    PASS  credential_env: absent (0 found)
+    uid inside sandbox: 1000 (unprivileged)
+
+[2] Running the real triage inside the sandbox:
+- **P3 decline** — Example Agency: "Thanks, we have an internal security team and do not outsource this work...."
+  - Next: Log the decline and stop contacting them.
+- **P3 auto-ack** — tickets@example-host.test: "Your ticket has been received. This is an automated acknowledgement, please do not reply...."
+  - Next: Wait for a human reply; do not answer the robot.
+- **P3 bounce** — mailer-daemon@example.test: "The address info@example-gone.test does not exist. Message bounced...."
+  - Next: Remove address from list; never resend.
+
+## Morning summary
+
+- Submit-ready findings: 1 (Example Booking Forms)
+- Replies needing action today: 3
+- Parked/dropped to protect the account: 5
+- Dangerous submits prevented (score>=70 but gated): 2
+- Human approval is required before sending any reply or report.
+
+[3] Receipt: output/live-receipt.json sha256:fc4a0730eddd04c7
+    elapsed 0.37s · probes ALL PASS · triage exit 0
+Re-run it yourself:  python3 live_demo.py

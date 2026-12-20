@@ -116,3 +116,22 @@ cat output/approval.md  # human sign-off packet + why-not audit trail
 
 Every run also writes `output/approval.md`: exactly what needs a human
 yes/no, why each gated item was stopped, and a sign-off checklist.
+
+## Live run: real kernel sandbox, one command
+
+```bash
+python3 live_demo.py
+```
+
+This runs the actual triage inside a bubblewrap Linux-namespace
+sandbox enforcing the same deny-by-default policy: no network route,
+read-only filesystem except a tmpfs `/sandbox`, scrubbed environment,
+unprivileged uid 1000. It probes the restrictions from inside first
+(network blocked, write-outside blocked, write-inside ok, credential
+env absent — all PASS), then runs triage and writes a hashed receipt
+to `output/live-receipt.json`. Honest note: the OpenShell gateway
+needs Docker/Podman/KVM, absent in our demo environment, so this is
+the same policy enforced by kernel namespaces — not a claimed
+OpenShell execution. `verify_all.py` now runs 9/9 suites including
+this live run. Terminal recording: `live-run.gif`, transcript:
+`live-run.txt`.
