@@ -224,6 +224,27 @@ def main():
           "human approves every send</p><h2>Findings</h2>"+cards+
           "<h2>Replies</h2>"+hot_cards)
     open(os.path.join(args.out,"dashboard.html"),"w").write(dash)
+    # Human approval packet: exactly what needs a yes/no, why each
+    # gated item was stopped, and a checklist the human signs off.
+    packet=[f"# Approval packet — run {state['runs']}","",
+            "Nothing has been sent or submitted. Approve each item explicitly.","",
+            "## Needs your decision"]
+    for p in ready:
+        packet.append(f"- [ ] SUBMIT {str(p.get('name','')).replace(chr(10),' ')} {p.get('version','')} "
+                      f"(score {p['score']}, signal risk {p['signal_risk']}/100) — {p['next_action']}")
+    for r in hot:
+        packet.append(f"- [ ] REPLY {r['priority']} {r['intent']} to {str(r.get('from','')).replace(chr(10),' ')} — {r['next_action']}")
+    if not ready and not hot: packet.append("- Nothing needs approval this run.")
+    packet+=["","## Stopped by gates (why-not audit trail)"]
+    for p in plugin_rows:
+        if p["verdict"]!="SUBMIT-READY":
+            packet.append(f"- {p['verdict']} {str(p.get('name','')).replace(chr(10),' ')}: {p['next_action']}")
+    packet+=["","## Sign-off checklist",
+             "- [ ] Scope, duplicate and patch status re-checked today",
+             "- [ ] Local PoC replayed on the reported version",
+             "- [ ] No credentials, tokens or personal data in any draft",
+             "- [ ] I approve every send above, one by one"]
+    open(os.path.join(args.out,"approval.md"),"w").write("\n".join(packet)+"\n")
     manifest={"run":state["runs"],"generated":state["last_run"],
               "counts":{"plugins":len(plugin_rows),"replies":len(reply_rows),
                         "submit_ready":len(ready),
