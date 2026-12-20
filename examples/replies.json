@@ -1,1 +1,53 @@
-{"note":"FICTIONAL demo inbox. Companies and people are invented examples.","replies":[{"body":"This is interesting. We had two hacked client sites last month. What would the first case cost and how fast can you start?","from":"Sara at Example Hosting Co","id":"msg-101","pain_point":"two hacked client sites last month","subject":"Re: white-label cleanup partner"},{"body":"100 dollars upfront is too much for us. We do not know you yet, so paying everything before seeing anything is a problem.","from":"Omar at Example Store","id":"msg-102","pain_point":"checkout trust and chargebacks","subject":"Re: security audit"},{"body":"Thanks, we have an internal security team and do not outsource this work.","from":"Example Agency","id":"msg-103","pain_point":"none","subject":"Re: partnership"},{"body":"Your ticket has been received. This is an automated acknowledgement, please do not reply.","from":"tickets@example-host.test","id":"msg-104","pain_point":"none","subject":"Ticket #1234 opened"},{"body":"The address info@example-gone.test does not exist. Message bounced.","from":"mailer-daemon@example.test","id":"msg-105","pain_point":"none","subject":"Delivery failure"},{"body":"Can you send a sample report? If it looks good we can try one store this week.","from":"Lina at Example Shopify Agency","id":"msg-106","pain_point":"client stores need pre-launch reviews","subject":"Re: white-label store review"}]}
+{
+ "note": "FICTIONAL demo inbox. Companies and people are invented examples.",
+ "replies": [
+  {
+   "body": "This is interesting. We had two hacked client sites last month. What would the first case cost and how fast can you start?",
+   "from": "Sara at Example Hosting Co",
+   "id": "msg-101",
+   "pain_point": "two hacked client sites last month",
+   "subject": "Re: white-label cleanup partner",
+   "waiting_days": 1
+  },
+  {
+   "body": "100 dollars upfront is too much for us. We do not know you yet, so paying everything before seeing anything is a problem.",
+   "from": "Omar at Example Store",
+   "id": "msg-102",
+   "pain_point": "checkout trust and chargebacks",
+   "subject": "Re: security audit",
+   "waiting_days": 4
+  },
+  {
+   "body": "Thanks, we have an internal security team and do not outsource this work.",
+   "from": "Example Agency",
+   "id": "msg-103",
+   "pain_point": "none",
+   "subject": "Re: partnership",
+   "waiting_days": 2
+  },
+  {
+   "body": "Your ticket has been received. This is an automated acknowledgement, please do not reply.",
+   "from": "tickets@example-host.test",
+   "id": "msg-104",
+   "pain_point": "none",
+   "subject": "Ticket #1234 opened",
+   "waiting_days": 0
+  },
+  {
+   "body": "The address info@example-gone.test does not exist. Message bounced.",
+   "from": "mailer-daemon@example.test",
+   "id": "msg-105",
+   "pain_point": "none",
+   "subject": "Delivery failure",
+   "waiting_days": 0
+  },
+  {
+   "body": "Can you send a sample report? If it looks good we can try one store this week.",
+   "from": "Lina at Example Shopify Agency",
+   "id": "msg-106",
+   "pain_point": "client stores need pre-launch reviews",
+   "subject": "Re: white-label store review",
+   "waiting_days": 3
+  }
+ ]
+}

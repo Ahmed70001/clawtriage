@@ -1,1 +1,96 @@
-{"note":"FICTIONAL demo data for the OpenClaw Challenge. Plugin names, versions and findings are invented examples, not real vulnerabilities.","plugins":[{"auth":"unauthenticated","duplicate_found":false,"finding":"Unauthenticated stored XSS in booking note field","id":"plg-001","in_scope":true,"installs":80000,"locally_proven":true,"name":"Example Booking Forms","patched_upstream":false,"type":"stored_xss","version":"2.4.1"},{"auth":"unauthenticated","duplicate_found":false,"finding":"Draft post content disclosure via preview token","id":"plg-002","in_scope":false,"installs":7000,"locally_proven":true,"name":"Example Gift Cards","patched_upstream":false,"type":"content_disclosure","version":"1.9.0"},{"auth":"subscriber","duplicate_found":true,"finding":"Subscriber privilege escalation via profile role field","id":"plg-003","in_scope":true,"installs":30000,"locally_proven":true,"name":"Example LMS Quizzes","patched_upstream":false,"type":"privilege_escalation","version":"3.2.0"},{"auth":"contributor","duplicate_found":false,"finding":"Authenticated arbitrary file upload, contributor level","id":"plg-004","in_scope":false,"installs":120000,"locally_proven":false,"name":"Example File Uploads","patched_upstream":false,"type":"file_upload","version":"5.0.3"},{"auth":"unauthenticated","duplicate_found":false,"finding":"Unauthenticated SQL injection in search parameter","id":"plg-005","in_scope":true,"installs":50000,"locally_proven":true,"name":"Example Shop Search","patched_upstream":true,"type":"sqli","version":"4.7.2"},{"auth":"unauthenticated","duplicate_found":false,"finding":"Admin takeover via unverified social-login email","id":"plg-006","in_scope":false,"installs":20000,"locally_proven":true,"name":"Example Social Login","patched_upstream":false,"type":"auth_bypass","version":"1.1.0"}]}
+{
+ "note": "FICTIONAL demo data for the OpenClaw Challenge. Plugin names, versions and findings are invented examples, not real vulnerabilities.",
+ "plugins": [
+  {
+   "auth": "unauthenticated",
+   "duplicate_found": false,
+   "finding": "Unauthenticated stored XSS in booking note field",
+   "id": "plg-001",
+   "in_scope": true,
+   "installs": 80000,
+   "locally_proven": true,
+   "name": "Example Booking Forms",
+   "patched_upstream": false,
+   "type": "stored_xss",
+   "version": "2.4.1",
+   "root_cause": "booking-note-sanitization",
+   "report_complete": true,
+   "waiting_days": 0
+  },
+  {
+   "auth": "unauthenticated",
+   "duplicate_found": false,
+   "finding": "Draft post content disclosure via preview token",
+   "id": "plg-002",
+   "in_scope": false,
+   "installs": 7000,
+   "locally_proven": true,
+   "name": "Example Gift Cards",
+   "patched_upstream": false,
+   "type": "content_disclosure",
+   "version": "1.9.0",
+   "root_cause": "preview-token",
+   "report_complete": true
+  },
+  {
+   "auth": "subscriber",
+   "duplicate_found": true,
+   "finding": "Subscriber privilege escalation via profile role field",
+   "id": "plg-003",
+   "in_scope": true,
+   "installs": 30000,
+   "locally_proven": true,
+   "name": "Example LMS Quizzes",
+   "patched_upstream": false,
+   "type": "privilege_escalation",
+   "version": "3.2.0",
+   "root_cause": "role-field",
+   "report_complete": true
+  },
+  {
+   "auth": "contributor",
+   "duplicate_found": false,
+   "finding": "Authenticated arbitrary file upload, contributor level",
+   "id": "plg-004",
+   "in_scope": false,
+   "installs": 120000,
+   "locally_proven": false,
+   "name": "Example File Uploads",
+   "patched_upstream": false,
+   "type": "file_upload",
+   "version": "5.0.3",
+   "root_cause": "upload-mime",
+   "report_complete": true
+  },
+  {
+   "auth": "unauthenticated",
+   "duplicate_found": false,
+   "finding": "Unauthenticated SQL injection in search parameter",
+   "id": "plg-005",
+   "in_scope": true,
+   "installs": 50000,
+   "locally_proven": true,
+   "name": "Example Shop Search",
+   "patched_upstream": true,
+   "type": "sqli",
+   "version": "4.7.2",
+   "root_cause": "search-query",
+   "report_complete": true
+  },
+  {
+   "auth": "unauthenticated",
+   "duplicate_found": false,
+   "finding": "Admin takeover via unverified social-login email",
+   "id": "plg-006",
+   "in_scope": false,
+   "installs": 20000,
+   "locally_proven": true,
+   "name": "Example Social Login",
+   "patched_upstream": false,
+   "type": "auth_bypass",
+   "version": "1.1.0",
+   "root_cause": "oauth-email",
+   "report_complete": true
+  }
+ ]
+}
