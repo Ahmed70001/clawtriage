@@ -1,0 +1,30 @@
+# ClawTriage — OpenShell-ready sandbox policy (version 1 schema)
+# Honest status: authored against NVIDIA OpenShell policy docs and
+# validated locally by check_policy.py. It has NOT been run under
+# OpenShell for this demo, and no North Pole Security award is claimed.
+# Design: the deterministic triage tool needs no network and no keys,
+# so the policy grants it neither. The human approves every send.
+version: 1
+filesystem_policy:
+  include_workdir: true
+  read_only:
+    - /usr
+    - /lib
+    - /proc
+    - /dev/urandom
+    - /app
+    - /etc
+  read_write:
+    - /sandbox
+    - /tmp
+    - /dev/null
+landlock:
+  compatibility: best_effort
+process:
+  run_as_user: sandbox
+  run_as_group: sandbox
+# Network: default-deny. No network_policies entries at all, because
+# triage.py and eval_gates.py make zero network calls and hold no
+# credentials. Anything the agent tries to reach is denied by the
+# sandbox proxy and recorded in the supervisor audit log.
+network_policies: {}
