@@ -70,8 +70,10 @@ jobs:
 
       - name: Probe policy from inside + run real triage
         run: |
+          set -o pipefail
           openshell sandbox exec -n clawtriage-ci --no-login-shell -- \
             python3 /app/ci/openshell_probe.py | tee probe-stdout.json
+          python3 -c "import json,sys; d=json.load(open('probe-stdout.json')); print(d); sys.exit(0 if d.get('all_pass') is True else 1)"
 
       - name: Collect receipt
         if: always()
