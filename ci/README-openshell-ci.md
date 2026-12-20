@@ -1,7 +1,10 @@
 ## OpenShell live run in CI
 
-`.github/workflows/openshell-live.yml` installs NVIDIA OpenShell on a
-GitHub ubuntu runner (Docker preinstalled), creates a sandbox from
+`.github/workflows/openshell-live.yml` installs NVIDIA OpenShell
+**v0.1.12** on a GitHub ubuntu runner (Docker preinstalled). The version
+is pinned because v0.1.13 dropped Debian/RPM packages, so the official
+Linux installer cannot install that release; v0.1.12 is the last release
+with a `.deb` package. It then creates a sandbox from
 `ci/Dockerfile.ci` under the deny-by-default `openshell-policy.yaml`,
 then runs `ci/openshell_probe.py` **inside** the sandbox. The probe
 verifies from inside the boundary: network blocked, `/app` and `/etc`
