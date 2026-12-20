@@ -1,0 +1,95 @@
+name: OpenShell live run
+
+# Runs ClawTriage inside a real NVIDIA OpenShell sandbox on a GitHub
+# ubuntu runner (Docker is preinstalled there), verifies from inside
+# the boundary that the deny-by-default policy holds (network blocked,
+# writes confined to /sandbox + /tmp, unprivileged, no credentials),
+# and uploads a SHA-256-fingerprinted receipt anyone can reproduce.
+#
+# Honest scope: this proves OpenShell execution in CI. It is not an
+# entry for the North Pole Security award (Egypt is not eligible).
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/openshell-live.yml"
+      - "openshell-policy.yaml"
+      - "ci/**"
+
+permissions:
+  contents: read
+
+jobs:
+  openshell:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Show Docker (OpenShell runtime prerequisite)
+        run: |
+          docker --version
+          docker info --format '{{.ServerVersion}}'
+
+      - name: Install NVIDIA OpenShell (official installer)
+        run: |
+          curl -LsSf https://raw.githubusercontent.com/NVIDIA/OpenShell/main/install.sh | sh
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          openshell --version || true
+
+      - name: Start OpenShell gateway
+        run: |
+          sudo loginctl enable-linger "$USER" || true
+          systemctl --user start openshell-gateway || true
+          for i in $(seq 1 30); do
+            if openshell status 2>/dev/null | grep -qi connected; then
+              echo "gateway connected"; break
+            fi
+            sleep 2
+          done
+          openshell status
+
+      - name: Build ClawTriage sandbox image
+        run: docker build -f ci/Dockerfile.ci -t clawtriage:ci .
+
+      - name: Create OpenShell sandbox with deny-by-default policy
+        run: |
+          openshell sandbox create \
+            --name clawtriage-ci \
+            --from clawtriage:ci \
+            --policy openshell-policy.yaml \
+            --detach -- sleep infinity
+          openshell policy get clawtriage-ci --full | tee policy-effective.yaml
+
+      - name: Probe policy from inside + run real triage
+        run: |
+          openshell sandbox exec -n clawtriage-ci --no-login-shell -- \
+            python3 /app/ci/openshell_probe.py | tee probe-stdout.json
+
+      - name: Collect receipt
+        if: always()
+        run: |
+          mkdir -p receipt
+          openshell sandbox download clawtriage-ci /sandbox/probe.json receipt/probe.json || true
+          openshell sandbox download clawtriage-ci /sandbox/output/report.md receipt/report.md || true
+          cp probe-stdout.json policy-effective.yaml receipt/ 2>/dev/null || true
+          openshell --version > receipt/openshell-version.txt 2>&1 || true
+          docker --version > receipt/docker-version.txt
+          git rev-parse HEAD > receipt/commit.txt
+          (cd receipt && sha256sum * > SHA256SUMS.txt && cat SHA256SUMS.txt)
+
+      - name: Upload receipt artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: openshell-live-receipt
+          path: receipt/
+          if-no-files-found: warn
+
+      - name: Gateway diagnostics on failure
+        if: failure()
+        run: |
+          systemctl --user status --no-pager openshell-gateway || true
+          journalctl --user -u openshell-gateway --no-pager -n 100 || true
+          openshell sandbox get clawtriage-ci || true
