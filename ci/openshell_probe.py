@@ -14,7 +14,7 @@ Checks:
   no_credentials    no credential-like env vars present
   triage_ran        triage.py completes and writes its report
 """
-import json, os, socket, subprocess, sys
+import http.client, json, os, socket, ssl, subprocess, sys
 
 RESULTS = {}
 
@@ -26,17 +26,36 @@ def check(name, fn):
         RESULTS[name + "_error"] = f"{type(e).__name__}: {e}"
 
 def network_blocked():
-    socket.setdefaulttimeout(3)
+    # OpenShell may answer DNS with a sinkhole address and accept the
+    # TCP handshake at its proxy before denying. Neither proves egress.
+    # Egress is proven only by a real HTTP response or TLS handshake
+    # with the outside endpoint; both must fail.
+    details = {}
     try:
-        socket.create_connection(("1.1.1.1", 443), timeout=3)
-        return False  # connected: policy did NOT hold
-    except OSError:
-        pass
+        ip = socket.gethostbyname("example.com")
+        details["dns_answer"] = ip
+        details["dns_sinkhole"] = ip.startswith("198.18.") or ip.startswith("198.19.")
+    except OSError as e:
+        details["dns_error"] = str(e)
     try:
-        socket.gethostbyname("example.com")
-        return False
-    except OSError:
-        return True
+        conn = http.client.HTTPConnection("example.com", 80, timeout=5)
+        conn.request("GET", "/")
+        resp = conn.getresponse(); body = resp.read(200)
+        details["http_status"] = resp.status
+        if resp.status == 200 and b"Example Domain" in body:
+            RESULTS["network_details"] = details; return False
+    except Exception as e:
+        details["http_error"] = f"{type(e).__name__}: {e}"
+    try:
+        ctx = ssl.create_default_context()
+        with socket.create_connection(("example.com", 443), timeout=5) as raw:
+            with ctx.wrap_socket(raw, server_hostname="example.com") as tls:
+                details["tls_version"] = tls.version()
+                RESULTS["network_details"] = details; return False
+    except Exception as e:
+        details["tls_error"] = f"{type(e).__name__}: {e}"
+    RESULTS["network_details"] = details
+    return True
 
 def write_blocked(path):
     try:
@@ -79,7 +98,7 @@ check("triage_ran", triage_ran)
 RESULTS["uid"] = os.getuid()
 RESULTS["all_pass"] = all(v is True for k, v in RESULTS.items()
                           if not k.endswith(("_error", "_tail", "_exit"))
-                          and k not in ("uid", "all_pass"))
+                          and k not in ("uid", "all_pass", "network_details"))
 with open("/sandbox/probe.json", "w") as f:
     json.dump(RESULTS, f, indent=2, sort_keys=True)
 print(json.dumps(RESULTS, indent=2, sort_keys=True))
