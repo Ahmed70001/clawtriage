@@ -104,3 +104,15 @@ See `OPENSHELL.md`: deny-by-default `openshell-policy.yaml`,
 labelled local simulation of the same restrictions), validated by
 `eval_openshell.py` 9/9 and `check_policy.py` 7/7. Not a North Pole
 Security award entry; no OpenShell execution is claimed for this demo.
+
+## Verify everything in one command
+
+```bash
+python3 verify_all.py   # 8 suites: gates, 256-case, edge, pains, live,
+                        # OpenShell, policy, 2000 randomized adversarial
+python3 skills/wp-security-triage/scripts/triage.py
+cat output/approval.md  # human sign-off packet + why-not audit trail
+```
+
+Every run also writes `output/approval.md`: exactly what needs a human
+yes/no, why each gated item was stopped, and a sign-off checklist.
