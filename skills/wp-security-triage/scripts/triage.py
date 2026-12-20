@@ -35,6 +35,8 @@ def plugin_verdict(p):
         return "PARK", "Outside bounty scope; keep as research note, do not submit."
     if not p["locally_proven"]:
         return "PROVE", "In scope but not locally proven yet; build a local PoC first."
+    if not p.get("report_complete", True):
+        return "PROVE", "Report incomplete (missing PoC steps/impact/version); programs close vague reports and it hurts researcher signal."
     return "SUBMIT-READY", "In scope, locally proven, no duplicate found."
 
 def classify_reply(r):
@@ -68,13 +70,24 @@ def main():
     replies = json.load(open(args.replies))["replies"]
 
     plugin_rows, reply_rows, new_ids = [], [], []
+    seen_roots = {}
     for p in plugins:
         verdict, why = plugin_verdict(p)
+        root = (p["name"].lower(), p["type"], p.get("root_cause", ""))
+        if p.get("root_cause") and root in seen_roots and verdict == "SUBMIT-READY":
+            verdict, why = "DROP", f"Same root cause as {seen_roots[root]} in this batch; one fix closes both, submit once."
+        elif p.get("root_cause"):
+            seen_roots.setdefault(root, p["id"])
+        if p.get("waiting_days", 0) >= 7 and verdict == "SUBMIT-READY":
+            why += f" Waiting {p['waiting_days']}d: follow-up due, do not resubmit."
         plugin_rows.append({**p, "score": score_plugin(p), "verdict": verdict,
                             "next_action": why, "is_new": p["id"] not in seen})
         new_ids.append(p["id"])
     for r in replies:
         intent, prio, action = classify_reply(r)
+        if r.get("waiting_days", 0) >= 3 and prio in ("P1", "P2"):
+            prio = "P0" if prio == "P1" else "P1"
+            action += f" Waiting {r['waiting_days']}d: escalated, answer today."
         reply_rows.append({**r, "intent": intent, "priority": prio,
                            "next_action": action, "is_new": r["id"] not in seen})
         new_ids.append(r["id"])
@@ -107,6 +120,7 @@ def main():
               f"- Submit-ready findings: {len(ready)} ({', '.join(p['name'] for p in ready) or 'none'})",
               f"- Replies needing action today: {len(hot)}",
               f"- Parked/dropped to protect the account: {sum(1 for p in plugin_rows if p['verdict'] in ('PARK','DROP'))}",
+              f"- Dangerous submits prevented (score>=70 but gated): {sum(1 for p in plugin_rows if p['score']>=70 and p['verdict']!='SUBMIT-READY')}",
               "- Human approval is required before sending any reply or report."]
     report = "\n".join(lines) + "\n"
     open(os.path.join(args.out, "report.md"), "w").write(report)
