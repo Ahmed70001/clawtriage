@@ -135,3 +135,16 @@ the same policy enforced by kernel namespaces — not a claimed
 OpenShell execution. `verify_all.py` now runs 9/9 suites including
 this live run. Terminal recording: `live-run.gif`, transcript:
 `live-run.txt`.
+
+
+## Automatic integrations (OpenClaw / Codex / Claude Code)
+
+Detect installed agents and link ClawTriage automatically (dry-run first):
+
+```bash
+python3 integrations/clawtriage_integrate.py detect
+python3 integrations/clawtriage_integrate.py install --target . --apply
+```
+
+OpenClaw 2026.10.33 extended-stable through the 2026.12 stable/main series,
+Codex and Claude Code by compatibility tier. See `INTEGRATIONS.md`.

@@ -9,7 +9,9 @@ CHECKS=[("eval_gates.py","128 cases, 88 high-score blocked, 0 violations"),
 ("eval_live.py","real-data import 4/4"),
 ("eval_openshell.py","OpenShell integration 9/9"),
 ("check_policy.py","policy vs code 7/7"),
-("eval_adversarial.py","2000 randomized invariants, 0 violations")]
+("eval_adversarial.py","2000 randomized invariants, 0 violations"),
+("eval_integrations.py","auto-integrations OpenClaw/Codex/Claude: detect+link+guard"),
+("live_demo.py","LIVE kernel-sandbox run: probes pass, triage runs inside")]
 failed=0
 for script,desc in CHECKS:
     r=subprocess.run([sys.executable,script],capture_output=True,text=True)
