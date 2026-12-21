@@ -20,7 +20,7 @@ with tempfile.TemporaryDirectory() as d:
     checks.append(("csv import 1 finding proven", len(findings) == 1 and findings[0]["locally_proven"]))
     json.dump({"replies": replies}, open(f"{d}/replies.json","w"))
     json.dump({"plugins": findings}, open(f"{d}/plugins.json","w"))
-    triage = "workspace/contests-2026-12-14/openclaw-clawmas/skills/wp-security-triage/scripts/triage.py"
+    triage = os.path.join(os.path.dirname(os.path.abspath(__file__)), "skills/wp-security-triage/scripts/triage.py")
     out = subprocess.run([sys.executable, triage, "--plugins", f"{d}/plugins.json",
                           "--replies", f"{d}/replies.json", "--out", f"{d}/out"],
                          capture_output=True, text=True)
