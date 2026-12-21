@@ -1,0 +1,21 @@
+name: Integrations test
+on:
+  workflow_dispatch:
+  push:
+    paths: ["integrations/**", "eval_integrations.py", ".github/workflows/integrations-test.yml"]
+jobs:
+  integrations:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Integration tests (temp dirs, no network, no secrets)
+        run: python3 eval_integrations.py
+      - name: Detector dry-run against a scratch project
+        run: |
+          mkdir -p /tmp/scratch-project
+          python3 integrations/clawtriage_integrate.py detect
+          python3 integrations/clawtriage_integrate.py install --target /tmp/scratch-project
+      - name: Full verification suite
+        run: python3 verify_all.py
